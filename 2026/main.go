@@ -2,19 +2,7 @@ package main
 
 import (
 	"days/day1"
-	/*
-		"days/day10"
-		"days/day11"
-		"days/day12"
-		"days/day2"
-		"days/day3"
-		"days/day4"
-		"days/day5"
-		"days/day6"
-		"days/day7"
-		"days/day8"
-		"days/day9"
-	*/
+	"days/day2"
 	"fmt"
 	"os"
 	"strconv"
@@ -29,9 +17,9 @@ func main() {
 		switch part {
 		case 1:
 			day1.Run()
+		case 2:
+			day2.Run()
 			/*
-				case 2:
-					day2.Run()
 				case 3:
 					day3.Run()
 				case 4:
@@ -57,9 +45,9 @@ func main() {
 	} else {
 		fmt.Println("Day 1")
 		day1.Run()
+		fmt.Println("Day 2")
+		day2.Run()
 		/*
-			fmt.Println("Day 2")
-			day2.Run()
 			fmt.Println("Day 3")
 			day3.Run()
 			fmt.Println("Day 4")
