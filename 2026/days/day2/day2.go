@@ -45,12 +45,8 @@ func max_move_robot(program []byte) int {
 		for i := 0; i > len(waypoints)*-1; i-- {
 			colour := waypoints[submod((pos+i), len(waypoints))]
 			if amount, ok := steps[colour]; ok {
-				moves += len(waypoints) + i
-				if amount == 1 {
-					delete(steps, colour)
-				} else {
-					steps[colour]--
-				}
+				moves += len(waypoints)*amount + i
+				delete(steps, colour)
 				pos = submod((pos + i), len(waypoints))
 				break
 			}
