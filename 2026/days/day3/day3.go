@@ -41,10 +41,6 @@ func rotated_squares(grid []string) int {
 			outer:
 				for y_dist := 0; y_dist < height; y_dist++ {
 					for x_dist := 1; x_dist < width; x_dist++ {
-						if x_dist == 0 && y_dist == 0 {
-							continue
-						}
-
 						ypoints := []int{y + y_dist, y + y_dist + x_dist, y + x_dist}
 						xpoints := []int{x + x_dist, x + x_dist - y_dist, x - y_dist}
 
