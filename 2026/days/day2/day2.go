@@ -7,14 +7,15 @@ import (
 
 func move_robot(program []byte) int {
 	waypoints := []byte("roygbv")
+	l := len(waypoints)
 	pos := 0
 
 	moves := 0
 	for _, wp := range program {
-		pos = (pos + 1) % len(waypoints)
+		pos = (pos + 1) % l
 		moves++
 		for waypoints[pos] != wp {
-			pos = (pos + 1) % len(waypoints)
+			pos = (pos + 1) % l
 			moves++
 		}
 	}
@@ -22,34 +23,28 @@ func move_robot(program []byte) int {
 	return moves
 }
 
-func submod(n int, m int) int {
-	n %= m
-	if n < 0 {
-		n += m
-	}
-	return n
-}
-
 func max_move_robot(program []byte) int {
-	waypoints := []byte("roygbv")
+	waypoints := []byte("rvbgyo")
+	l := len(waypoints)
 
 	steps := map[byte]int{}
 	for _, wp := range program {
 		steps[wp]++
 	}
 
-	pos := 0
 	moves := 0
 
-	for len(steps) > 0 {
-		for i := 0; i > len(waypoints)*-1; i-- {
-			colour := waypoints[submod((pos+i), len(waypoints))]
-			if amount, ok := steps[colour]; ok {
-				moves += len(waypoints)*amount + i
-				delete(steps, colour)
-				pos = submod((pos + i), len(waypoints))
-				break
+	gap := 0
+	for _, wp := range waypoints {
+		if amount, ok := steps[wp]; ok {
+			if gap == 0 {
+				moves += amount * l
+			} else {
+				moves += (amount-1)*l + gap
 			}
+			gap = 5
+		} else {
+			gap--
 		}
 	}
 
