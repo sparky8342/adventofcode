@@ -18,7 +18,7 @@ func is_repeating_subseq(barcode string, seq []byte) bool {
 			if i+j == len(barcode) {
 				return true
 			}
-			if barcode[i+j] == '?' {
+			if barcode[i+j] == '?' || seq[j] == '?' {
 				continue
 			}
 			if barcode[i+j] != seq[j] {
@@ -27,31 +27,6 @@ func is_repeating_subseq(barcode string, seq []byte) bool {
 		}
 	}
 	return true
-}
-
-func dfs(barcode string, seq []byte, smallest *int) {
-	if len(seq) > *smallest {
-		return
-	}
-
-	if is_repeating_subseq(barcode, seq) {
-		if len(seq) < *smallest {
-			*smallest = len(seq)
-		}
-		return
-	}
-
-	if len(seq) == len(barcode) {
-		return
-	}
-
-	if barcode[len(seq)] == '?' {
-		for _, colour := range colours {
-			dfs(barcode, append(seq, colour), smallest)
-		}
-	} else {
-		dfs(barcode, append(seq, barcode[len(seq)]), smallest)
-	}
 }
 
 func ins(barcode string) int {
@@ -69,16 +44,21 @@ func ins(barcode string) int {
 		return 1
 	}
 
-	smallest := 9999
-	if barcode[0] == '?' {
-		for _, colour := range colours {
-			dfs(barcode, []byte{colour}, &smallest)
+	var i int
+	for i = 0; i < len(barcode); i++ {
+		if barcode[i] != '?' {
+			break
 		}
-	} else {
-		dfs(barcode, []byte{barcode[0]}, &smallest)
+	}
+	i++
+
+	for ; i <= len(barcode); i++ {
+		if is_repeating_subseq(barcode, []byte(barcode[0:i])) {
+			return i
+		}
 	}
 
-	return smallest
+	return -1
 }
 
 func instructions_needed(data []string) int {
@@ -94,5 +74,8 @@ func Run() {
 	data := loader.GetStrings()
 	part1 := instructions_needed(data)
 
-	fmt.Printf("%d %d\n", part1, -1)
+	str := strings.Replace(strings.Join(data, ""), "\n", "", -1)
+	part2 := instructions_needed([]string{str})
+
+	fmt.Printf("%d %d\n", part1, part2)
 }
