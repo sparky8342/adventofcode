@@ -6,19 +6,26 @@ import (
 	"strings"
 )
 
-var colours []byte
+func is_repeating_subseq(barcode string, seq string) bool {
+	wildcards := make([]byte, len(seq))
+	for i := range wildcards {
+		wildcards[i] = '?'
+	}
 
-func init() {
-	colours = []byte("roygbv")
-}
-
-func is_repeating_subseq(barcode string, seq []byte) bool {
 	for i := 0; i < len(barcode); i += len(seq) {
 		for j := 0; j < len(seq); j++ {
 			if i+j == len(barcode) {
 				return true
 			}
-			if barcode[i+j] == '?' || seq[j] == '?' {
+			if barcode[i+j] == '?' {
+				continue
+			}
+			if seq[j] == '?' {
+				if wildcards[j] == '?' {
+					wildcards[j] = barcode[i+j]
+				} else if wildcards[j] != barcode[i+j] {
+					return false
+				}
 				continue
 			}
 			if barcode[i+j] != seq[j] {
@@ -30,30 +37,13 @@ func is_repeating_subseq(barcode string, seq []byte) bool {
 }
 
 func ins(barcode string) int {
-	// no question marks
-	if !strings.Contains(barcode, "?") {
-		for l := 1; l <= len(barcode); l++ {
-			if is_repeating_subseq(barcode, []byte(barcode[0:l])) {
-				return l
-			}
-		}
-	}
-
 	// all question marks
 	if strings.Count(barcode, "?") == len(barcode) {
 		return 1
 	}
 
-	var i int
-	for i = 0; i < len(barcode); i++ {
-		if barcode[i] != '?' {
-			break
-		}
-	}
-	i++
-
-	for ; i <= len(barcode); i++ {
-		if is_repeating_subseq(barcode, []byte(barcode[0:i])) {
+	for i := 1; i <= len(barcode); i++ {
+		if is_repeating_subseq(barcode, barcode[0:i]) {
 			return i
 		}
 	}
