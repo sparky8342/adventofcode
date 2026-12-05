@@ -106,7 +106,9 @@ func dfs(buttons []interface{}, current int, presses int, numbers map[int]struct
 				dfs(buttons, n, presses+1, numbers)
 			}
 		case Bksp:
-			dfs(buttons, current/10, presses+1, numbers)
+			if current > 0 {
+				dfs(buttons, current/10, presses+1, numbers)
+			}
 		}
 	}
 }
