@@ -61,9 +61,9 @@ func parse_data(data []byte) []interface{} {
 	return buttons
 }
 
-func find_numbers(buttons []interface{}) int {
+func find_numbers(buttons []interface{}, unlimited bool) int {
 	numbers := map[int]struct{}{}
-	dfs(buttons, 0, 0, numbers)
+	dfs(buttons, 0, 0, numbers, unlimited)
 	total := 0
 	for n := range numbers {
 		total += n
@@ -71,21 +71,30 @@ func find_numbers(buttons []interface{}) int {
 	return total
 }
 
-func dfs(buttons []interface{}, current int, presses int, numbers map[int]struct{}) {
+func dfs(buttons []interface{}, current int, presses int, numbers map[int]struct{}, unlimited bool) {
+	if current > 9999 {
+		return
+	}
+
+	if unlimited {
+		if _, ok := numbers[current]; ok {
+			return
+		}
+	}
 	numbers[current] = struct{}{}
 
-	if presses == 3 {
+	if !unlimited && presses == 3 {
 		return
 	}
 
 	for _, button := range buttons {
 		switch button.(type) {
 		case Append:
-			dfs(buttons, current*10+button.(Append).n, presses+1, numbers)
+			dfs(buttons, current*10+button.(Append).n, presses+1, numbers, unlimited)
 		case Multiply:
-			dfs(buttons, current*button.(Multiply).n, presses+1, numbers)
+			dfs(buttons, current*button.(Multiply).n, presses+1, numbers, unlimited)
 		case Divide:
-			dfs(buttons, current/button.(Divide).n, presses+1, numbers)
+			dfs(buttons, current/button.(Divide).n, presses+1, numbers, unlimited)
 		case Replace:
 			str := strconv.Itoa(current)
 			str = strings.Replace(str, button.(Replace).from, button.(Replace).to, -1)
@@ -94,7 +103,7 @@ func dfs(buttons []interface{}, current int, presses int, numbers map[int]struct
 				panic(err)
 			}
 			if n != current {
-				dfs(buttons, n, presses+1, numbers)
+				dfs(buttons, n, presses+1, numbers, unlimited)
 			}
 		case Oct:
 			oct_str := fmt.Sprintf("%o", current)
@@ -103,11 +112,11 @@ func dfs(buttons []interface{}, current int, presses int, numbers map[int]struct
 				panic(err)
 			}
 			if n != current {
-				dfs(buttons, n, presses+1, numbers)
+				dfs(buttons, n, presses+1, numbers, unlimited)
 			}
 		case Bksp:
 			if current > 0 {
-				dfs(buttons, current/10, presses+1, numbers)
+				dfs(buttons, current/10, presses+1, numbers, unlimited)
 			}
 		}
 	}
@@ -117,7 +126,9 @@ func Run() {
 	loader.Day = 5
 	data := loader.GetOneLine()
 	buttons := parse_data(data)
-	part1 := find_numbers(buttons)
 
-	fmt.Printf("%d %d\n", part1, -1)
+	part1 := find_numbers(buttons, false)
+	part2 := find_numbers(buttons, true)
+
+	fmt.Printf("%d %d\n", part1, part2)
 }
