@@ -37,49 +37,6 @@ func parse_data(data []string) map[int]map[int]struct{} {
 	return lights
 }
 
-func copy_lights(lights map[int]map[int]struct{}) map[int]map[int]struct{} {
-	cpy := map[int]map[int]struct{}{}
-	for id, connections := range lights {
-		cpy[id] = map[int]struct{}{}
-		for id2 := range connections {
-			cpy[id][id2] = struct{}{}
-		}
-	}
-	return cpy
-}
-
-func find_centre(lights map[int]map[int]struct{}) int {
-	for len(lights) > 1 {
-		// delete lights with smallest no of connections
-		// until one is left
-		smallest := 99999
-		smallest_ids := []int{}
-
-		for id, connections := range lights {
-			if len(connections) < smallest {
-				smallest = len(connections)
-				smallest_ids = []int{id}
-			} else if len(connections) == smallest {
-				smallest_ids = append(smallest_ids, id)
-			}
-		}
-		for _, id := range smallest_ids {
-			delete(lights, id)
-			for id2 := range lights {
-				if _, ok := lights[id2][id]; ok {
-					delete(lights[id2], id)
-				}
-			}
-		}
-	}
-
-	for id := range lights {
-		return id
-	}
-
-	return -1
-}
-
 func connects_to(lights map[int]map[int]struct{}, ids []int, max_connections int) int {
 	for light_id, connections := range lights {
 		if len(connections) > max_connections {
@@ -133,7 +90,7 @@ func flip_grid(grid [][]int) [][]int {
 	return new_grid
 }
 
-func light_coordinates(lights map[int]map[int]struct{}, coords [][]int, target_id int) string {
+func light_coordinates(lights map[int]map[int]struct{}, coords [][]int, target_id int) (int, string) {
 	l := int(math.Sqrt(float64(len(lights))))
 
 	grid := make([][]int, l)
@@ -169,6 +126,8 @@ func light_coordinates(lights map[int]map[int]struct{}, coords [][]int, target_i
 			delete(lights, id)
 		}
 	}
+
+	centre := grid[l/2][l/2]
 
 	relative_coords := [][]int{
 		[]int{coords[1][0] - coords[0][0], coords[1][1] - coords[0][1]},
@@ -213,7 +172,7 @@ outer:
 
 	}
 
-	return fmt.Sprintf("%d,%d", target[0], target[1])
+	return centre, fmt.Sprintf("%d,%d", target[0], target[1])
 }
 
 func Run() {
@@ -221,11 +180,9 @@ func Run() {
 	data := loader.GetStrings()
 	lights := parse_data(data)
 
-	part1 := find_centre(copy_lights(lights))
-
 	coords := [][]int{[]int{47, 30}, []int{29, 59}, []int{56, 35}}
 
-	part2 := light_coordinates(lights, coords, 2026)
+	part1, part2 := light_coordinates(lights, coords, 2026)
 
 	fmt.Printf("%d %s\n", part1, part2)
 }
