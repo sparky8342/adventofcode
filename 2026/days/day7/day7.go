@@ -117,9 +117,8 @@ func find_location_z3(instructions []interface{}, location string) string {
 		panic(err)
 	}
 
-	model := s.Model()
-	x, y := "", ""
-	for _, line := range strings.Split(model.String(), "\n") {
+	var x, y string
+	for _, line := range strings.Split(s.Model().String(), "\n") {
 		parts := strings.Split(line, " -> ")
 		if parts[0] == fmt.Sprintf("%s_x", location) {
 			x = parts[1][:len(parts[1])-2]
