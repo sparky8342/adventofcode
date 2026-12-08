@@ -79,7 +79,7 @@ func z3_y_name(ctx *z3.Context, name string) z3.Real {
 	return ctx.RealConst(fmt.Sprintf("%s_y", name))
 }
 
-func find_location_z3(instructions []interface{}, location string) string {
+func z3_solve(instructions []interface{}) map[string]string {
 	ctx := z3.NewContext(nil)
 	s := z3.NewSolver(ctx)
 
@@ -117,16 +117,21 @@ func find_location_z3(instructions []interface{}, location string) string {
 		panic(err)
 	}
 
-	var x, y string
-	for _, line := range strings.Split(s.Model().String(), "\n") {
+	results := map[string]string{}
+	str := s.Model().String()
+	str = str[0 : len(str)-1]
+	for _, line := range strings.Split(str, "\n") {
 		parts := strings.Split(line, " -> ")
-		if parts[0] == fmt.Sprintf("%s_x", location) {
-			x = parts[1][:len(parts[1])-2]
-		} else if parts[0] == fmt.Sprintf("%s_y", location) {
-			y = parts[1][:len(parts[1])-2]
-		}
+		results[parts[0]] = parts[1]
 	}
+	return results
+}
 
+func get_location(results map[string]string, name string) string {
+	x := results[fmt.Sprintf("%s_x", name)]
+	y := results[fmt.Sprintf("%s_y", name)]
+	x = x[0 : len(x)-2]
+	y = y[0 : len(y)-2]
 	return fmt.Sprintf("%s,%s", x, y)
 }
 
@@ -134,9 +139,10 @@ func Run() {
 	loader.Day = 7
 	data := loader.GetStrings()
 	instructions := parse_data(data)
+	results := z3_solve(instructions)
 
-	part1 := find_location_z3(instructions, "SHOVEL")
-	part2 := find_location_z3(instructions, "X")
+	part1 := get_location(results, "SHOVEL")
+	part2 := get_location(results, "X")
 
 	fmt.Printf("%s %s\n", part1, part2)
 }
