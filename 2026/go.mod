@@ -40,8 +40,10 @@ require github.com/aclements/go-z3 v0.0.0-20220809013456-4675d5f90ca5 // indirec
 
 replace days/day7 v1.0.0 => ./days/day7
 
-//require days/day8 v1.0.0
-//replace days/day8 v1.0.0 => ./days/day8
+require days/day8 v1.0.0
+
+replace days/day8 v1.0.0 => ./days/day8
+
 //require days/day9 v1.0.0
 //replace days/day9 v1.0.0 => ./days/day9
 //require days/day10 v1.0.0
