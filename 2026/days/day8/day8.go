@@ -27,19 +27,25 @@ func parse_data(data []string) Parameters {
 }
 
 func calculate_password(parameters Parameters) string {
-	password := parameters.seed
-
-	for step := 1; ; step++ {
-		chunk := password[step-1 : step-1+step]
-		for i := len(chunk) - 1; i >= 0; i-- {
-			password = append(password, chunk[i])
+	ans := []byte{}
+	for i := parameters.start; i < parameters.start+parameters.length; i++ {
+		pos := i
+		for pos >= len(parameters.seed)+1 {
+			password_len := len(parameters.seed) + 1
+			step := 1
+			for {
+				if password_len > pos {
+					back := password_len - pos - 1
+					pos = step - 1 + back
+					break
+				}
+				password_len += step
+				step++
+			}
 		}
-		if len(password) >= parameters.start+parameters.length {
-			break
-		}
+		ans = append(ans, parameters.seed[pos-1])
 	}
-
-	return string(password[parameters.start-1 : parameters.start-1+parameters.length])
+	return string(ans)
 }
 
 func Run() {
@@ -49,5 +55,8 @@ func Run() {
 
 	part1 := calculate_password(parameters)
 
-	fmt.Printf("%s %d\n", part1, -1)
+	parameters.start += 100000000000000
+	part2 := calculate_password(parameters)
+
+	fmt.Printf("%s %s\n", part1, part2)
 }
