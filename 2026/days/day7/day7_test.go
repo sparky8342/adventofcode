@@ -16,7 +16,7 @@ var data = []string{
 func Test1(t *testing.T) {
 	instructions := parse_data(data)
 
-	got := find_location(instructions, "SHOVEL")
+	got := find_location_z3(instructions, "SHOVEL")
 	want := "10185,13797"
 
 	if want != got {
