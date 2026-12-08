@@ -9,14 +9,16 @@ import (
 )
 
 type Position struct {
-	name   string
-	coords [2]int
+	name string
+	x    int
+	y    int
 }
 
 type Relative struct {
-	name   string
-	from   string
-	coords [2]int
+	name string
+	from string
+	x    int
+	y    int
 }
 
 type Between struct {
@@ -25,7 +27,7 @@ type Between struct {
 	to   string
 }
 
-func str_to_coords(str string) [2]int {
+func str_to_coords(str string) (int, int) {
 	coords := [2]int{}
 	for i, s := range strings.Split(str, ",") {
 		n, err := strconv.Atoi(s)
@@ -34,7 +36,7 @@ func str_to_coords(str string) [2]int {
 		}
 		coords[i] = n
 	}
-	return coords
+	return coords[0], coords[1]
 }
 
 func parse_data(data []string) []interface{} {
@@ -43,15 +45,19 @@ func parse_data(data []string) []interface{} {
 	for _, line := range data {
 		parts := strings.Split(line, " ")
 		if parts[1] == "is" && parts[2] == "at" {
+			x, y := str_to_coords(parts[3])
 			instructions = append(instructions, Position{
-				name:   parts[0],
-				coords: str_to_coords(parts[3]),
+				name: parts[0],
+				x:    x,
+				y:    y,
 			})
 		} else if parts[3] == "from" {
+			x, y := str_to_coords(parts[2])
 			instructions = append(instructions, Relative{
-				name:   parts[0],
-				from:   parts[4],
-				coords: str_to_coords(parts[2]),
+				name: parts[0],
+				from: parts[4],
+				x:    x,
+				y:    y,
 			})
 		} else if parts[2] == "between" {
 			instructions = append(instructions, Between{
@@ -82,15 +88,15 @@ func find_location_z3(instructions []interface{}, location string) string {
 		case Position:
 			x_name := z3_x_name(ctx, ins.(Position).name)
 			y_name := z3_y_name(ctx, ins.(Position).name)
-			s.Assert(x_name.Eq(ctx.FromInt(int64(ins.(Position).coords[0]), ctx.RealSort()).(z3.Real)))
-			s.Assert(y_name.Eq(ctx.FromInt(int64(ins.(Position).coords[1]), ctx.RealSort()).(z3.Real)))
+			s.Assert(x_name.Eq(ctx.FromInt(int64(ins.(Position).x), ctx.RealSort()).(z3.Real)))
+			s.Assert(y_name.Eq(ctx.FromInt(int64(ins.(Position).y), ctx.RealSort()).(z3.Real)))
 		case Relative:
 			x_name := z3_x_name(ctx, ins.(Relative).name)
 			y_name := z3_y_name(ctx, ins.(Relative).name)
 			from_x_name := z3_x_name(ctx, ins.(Relative).from)
 			from_y_name := z3_y_name(ctx, ins.(Relative).from)
-			s.Assert(x_name.Eq(from_x_name.Add(ctx.FromInt(int64(ins.(Relative).coords[0]), ctx.RealSort()).(z3.Real))))
-			s.Assert(y_name.Eq(from_y_name.Add(ctx.FromInt(int64(ins.(Relative).coords[1]), ctx.RealSort()).(z3.Real))))
+			s.Assert(x_name.Eq(from_x_name.Add(ctx.FromInt(int64(ins.(Relative).x), ctx.RealSort()).(z3.Real))))
+			s.Assert(y_name.Eq(from_y_name.Add(ctx.FromInt(int64(ins.(Relative).y), ctx.RealSort()).(z3.Real))))
 		case Between:
 			x_name := z3_x_name(ctx, ins.(Between).name)
 			y_name := z3_y_name(ctx, ins.(Between).name)
