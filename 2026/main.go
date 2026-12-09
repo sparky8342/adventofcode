@@ -9,6 +9,7 @@ import (
 	"days/day6"
 	"days/day7"
 	"days/day8"
+	"days/day9"
 	"fmt"
 	"os"
 	"strconv"
@@ -37,9 +38,9 @@ func main() {
 			day7.Run()
 		case 8:
 			day8.Run()
+		case 9:
+			day9.Run()
 			/*
-				case 9:
-					day9.Run()
 				case 10:
 					day10.Run()
 				case 11:
@@ -65,9 +66,9 @@ func main() {
 		day7.Run()
 		fmt.Println("Day 8")
 		day8.Run()
+		fmt.Println("Day 9")
+		day9.Run()
 		/*
-			fmt.Println("Day 9")
-			day9.Run()
 			fmt.Println("Day 10")
 			day10.Run()
 			fmt.Println("Day 11")
