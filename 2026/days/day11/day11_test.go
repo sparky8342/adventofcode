@@ -2,7 +2,7 @@ package day11
 
 import "testing"
 
-var program = []string{
+var data = []string{
 	"acc = acc + 48 if acc < 460",
 	"acc = 1538 - acc",
 	"acc = 2109 - acc if acc > 1055",
@@ -18,6 +18,8 @@ var program = []string{
 }
 
 func Test1(t *testing.T) {
+	program := parse_data(data)
+
 	got := run_program(program, 2026)
 	want := 3545
 
