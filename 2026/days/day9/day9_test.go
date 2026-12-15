@@ -12,7 +12,9 @@ func Test1(t *testing.T) {
 		"...#..",
 	}
 
-	got := fix_board(data)
+	grid := fix_board(data)
+
+	got := grid_time(grid)
 	want := 290521
 
 	if want != got {
@@ -27,7 +29,9 @@ func Test2(t *testing.T) {
 		"L-J",
 	}
 
-	got := fix_board(data)
+	grid := fix_board(data)
+
+	got := grid_time(grid)
 	want := 50104
 
 	if want != got {
@@ -49,8 +53,55 @@ func Test3(t *testing.T) {
 		"..........",
 	}
 
-	got := fix_board(data)
+	grid := fix_board(data)
+
+	got := grid_time(grid)
 	want := 1853455
+
+	if want != got {
+		t.Errorf("got %d, wanted %d", got, want)
+	}
+}
+
+func Test4(t *testing.T) {
+	data := []string{
+		"F-7#F7",
+		"L.....",
+		"F..JF.",
+		"L..7..",
+		"F.....",
+		"L-J#LJ",
+	}
+
+
+	grid := fill_board(fix_board(data))
+
+	got := grid_time(grid)
+	want := 662985
+
+	if want != got {
+		t.Errorf("got %d, wanted %d", got, want)
+	}
+}
+
+func Test5(t *testing.T) {
+	data := []string{
+		"F7F-.....7",
+		"|||F..|L..",
+		"..||FJL-..",
+		"...LJF-..J",
+		"L..7#L..-7",
+		"F..JF-.F7|",
+		"|F7#L..|||",
+		"|||F...JLJ",
+		"||||..---7",
+		"LJLJL----J",
+	}
+
+	grid := fill_board(fix_board(data))
+
+	got := grid_time(grid)
+	want := 2663193
 
 	if want != got {
 		t.Errorf("got %d, wanted %d", got, want)
