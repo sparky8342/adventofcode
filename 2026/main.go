@@ -2,6 +2,8 @@ package main
 
 import (
 	"days/day1"
+	"days/day10"
+	"days/day11"
 	"days/day2"
 	"days/day3"
 	"days/day4"
@@ -40,10 +42,10 @@ func main() {
 			day8.Run()
 		case 9:
 			day9.Run()
-			//case 10:
-			//	day10.Run()
-			//case 11:
-			//	day11.Run()
+		case 10:
+			day10.Run()
+		case 11:
+			day11.Run()
 			//case 12:
 			//	day12.Run()
 		}
@@ -66,10 +68,10 @@ func main() {
 		day8.Run()
 		fmt.Println("Day 9")
 		day9.Run()
-		//fmt.Println("Day 10")
-		//day10.Run()
-		//fmt.Println("Day 11")
-		//day11.Run()
+		fmt.Println("Day 10")
+		day10.Run()
+		fmt.Println("Day 11")
+		day11.Run()
 		//fmt.Println("Day 12")
 		//day12.Run()
 	}
