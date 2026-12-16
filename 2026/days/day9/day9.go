@@ -6,6 +6,7 @@ import (
 )
 
 type Trace struct {
+	b     byte
 	up    bool
 	right bool
 	down  bool
@@ -21,13 +22,53 @@ type Pos struct {
 var height, width int
 var blocks int
 
-func grid_time(grid [][]byte) int {
+func get_trace(b byte) Trace {
+	t := Trace{b: b}
+	switch t.b {
+	case '|':
+		t.up = true
+		t.down = true
+	case '-':
+		t.left = true
+		t.right = true
+	case 'F':
+		t.down = true
+		t.right = true
+	case '7':
+		t.down = true
+		t.left = true
+	case 'L':
+		t.up = true
+		t.right = true
+	case 'J':
+		t.up = true
+		t.left = true
+	}
+	return t
+}
+
+func parse_data(data []string) [][]Trace {
+	height = len(data)
+	width = len(data[0])
+
+	grid := make([][]Trace, height)
+	for y := range grid {
+		grid[y] = make([]Trace, width)
+		for x := 0; x < width; x++ {
+			grid[y][x] = get_trace(data[y][x])
+		}
+	}
+
+	return grid
+}
+
+func grid_time(grid [][]Trace) int {
 	time := 0
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
 			var base_time int
 
-			switch grid[y][x] {
+			switch grid[y][x].b {
 			case '#':
 				continue
 			case '.':
@@ -52,15 +93,7 @@ func grid_time(grid [][]byte) int {
 	return time
 }
 
-func fix_board(data []string) [][]byte {
-	height = len(data)
-	width = len(data[0])
-
-	grid := make([][]byte, height)
-	for i, line := range data {
-		grid[i] = []byte(line)
-	}
-
+func fix_board(grid [][]Trace) [][]Trace {
 	done := false
 
 	for !done {
@@ -68,7 +101,7 @@ func fix_board(data []string) [][]byte {
 
 		for y := 0; y < height; y++ {
 			for x := 0; x < width; x++ {
-				if grid[y][x] != '.' {
+				if grid[y][x].b != '.' {
 					continue
 				}
 
@@ -78,49 +111,49 @@ func fix_board(data []string) [][]byte {
 				connected := [4]bool{}
 				connected_count := 0
 
-				if y > 0 && grid[y-1][x] != '#' {
-					if grid[y-1][x] == '7' || grid[y-1][x] == '|' || grid[y-1][x] == 'F' {
+				if y > 0 && grid[y-1][x].b != '#' {
+					if grid[y-1][x].b == '7' || grid[y-1][x].b == '|' || grid[y-1][x].b == 'F' {
 						connected[0] = true
 						connected_count++
 						available[0] = true
 						available_count++
-					} else if grid[y-1][x] == '.' {
+					} else if grid[y-1][x].b == '.' {
 						available[0] = true
 						available_count++
 					}
 				}
 
-				if x < width-1 && grid[y][x+1] != '#' {
-					if grid[y][x+1] == 'J' || grid[y][x+1] == '-' || grid[y][x+1] == '7' {
+				if x < width-1 && grid[y][x+1].b != '#' {
+					if grid[y][x+1].b == 'J' || grid[y][x+1].b == '-' || grid[y][x+1].b == '7' {
 						connected[1] = true
 						connected_count++
 						available[1] = true
 						available_count++
-					} else if grid[y][x+1] == '.' {
+					} else if grid[y][x+1].b == '.' {
 						available[1] = true
 						available_count++
 					}
 				}
 
-				if y < height-1 && grid[y+1][x] != '#' {
-					if grid[y+1][x] == 'J' || grid[y+1][x] == '|' || grid[y+1][x] == 'L' {
+				if y < height-1 && grid[y+1][x].b != '#' {
+					if grid[y+1][x].b == 'J' || grid[y+1][x].b == '|' || grid[y+1][x].b == 'L' {
 						connected[2] = true
 						connected_count++
 						available[2] = true
 						available_count++
-					} else if grid[y+1][x] == '.' {
+					} else if grid[y+1][x].b == '.' {
 						available[2] = true
 						available_count++
 					}
 				}
 
-				if x > 0 && grid[y][x-1] != '#' {
-					if grid[y][x-1] == 'L' || grid[y][x-1] == '-' || grid[y][x-1] == 'F' {
+				if x > 0 && grid[y][x-1].b != '#' {
+					if grid[y][x-1].b == 'L' || grid[y][x-1].b == '-' || grid[y][x-1].b == 'F' {
 						connected[3] = true
 						connected_count++
 						available[3] = true
 						available_count++
-					} else if grid[y][x-1] == '.' {
+					} else if grid[y][x-1].b == '.' {
 						available[3] = true
 						available_count++
 					}
@@ -129,32 +162,32 @@ func fix_board(data []string) [][]byte {
 
 				if connected_count == 2 {
 					if connected[0] && connected[1] {
-						grid[y][x] = 'L'
+						grid[y][x] = get_trace('L')
 					} else if connected[0] && connected[2] {
-						grid[y][x] = '|'
+						grid[y][x] = get_trace('|')
 					} else if connected[0] && connected[3] {
-						grid[y][x] = 'J'
+						grid[y][x] = get_trace('J')
 					} else if connected[1] && connected[2] {
-						grid[y][x] = 'F'
+						grid[y][x] = get_trace('F')
 					} else if connected[1] && connected[3] {
-						grid[y][x] = '-'
+						grid[y][x] = get_trace('-')
 					} else if connected[2] && connected[3] {
-						grid[y][x] = '7'
+						grid[y][x] = get_trace('7')
 					}
 					done = false
 				} else if available_count == 2 {
 					if available[0] && available[1] {
-						grid[y][x] = 'L'
+						grid[y][x] = get_trace('L')
 					} else if available[0] && available[2] {
-						grid[y][x] = '|'
+						grid[y][x] = get_trace('|')
 					} else if available[0] && available[3] {
-						grid[y][x] = 'J'
+						grid[y][x] = get_trace('J')
 					} else if available[1] && available[2] {
-						grid[y][x] = 'F'
+						grid[y][x] = get_trace('F')
 					} else if available[1] && available[3] {
-						grid[y][x] = '-'
+						grid[y][x] = get_trace('-')
 					} else if available[2] && available[3] {
-						grid[y][x] = '7'
+						grid[y][x] = get_trace('7')
 					}
 					done = false
 				}
@@ -166,14 +199,14 @@ func fix_board(data []string) [][]byte {
 	return grid
 }
 
-func fill_board(grid [][]byte) [][]byte {
+func fill_board(grid [][]Trace) [][]Trace {
 	blocks = 0
 	dots := []Pos{}
 	for y := 0; y < height; y++ {
 		for x := 0; x < width; x++ {
-			if grid[y][x] == '#' {
+			if grid[y][x].b == '#' {
 				blocks++
-			} else if grid[y][x] == '.' {
+			} else if grid[y][x].b == '.' {
 				dots = append(dots, Pos{x: x, y: y, trace_id: -1})
 			}
 		}
@@ -186,7 +219,7 @@ func fill_board(grid [][]byte) [][]byte {
 		ok := false
 		for dots[i].trace_id < len(traces)-1 {
 			dots[i].trace_id++
-			grid[dots[i].y][dots[i].x] = traces[dots[i].trace_id]
+			grid[dots[i].y][dots[i].x] = get_trace(traces[dots[i].trace_id])
 			if valid(grid, dots[i].x, dots[i].y) && one_loop(grid, dots[i].x, dots[i].y) {
 				ok = true
 				break
@@ -195,7 +228,7 @@ func fill_board(grid [][]byte) [][]byte {
 		if ok {
 			i++
 		} else {
-			grid[dots[i].y][dots[i].x] = '.'
+			grid[dots[i].y][dots[i].x] = get_trace('.')
 			dots[i].trace_id = -1
 			i--
 		}
@@ -204,33 +237,12 @@ func fill_board(grid [][]byte) [][]byte {
 	return grid
 }
 
-func trace_connects(b byte) Trace {
-	switch b {
-	case '|':
-		return Trace{up: true, down: true}
-	case '-':
-		return Trace{left: true, right: true}
-	case 'F':
-		return Trace{down: true, right: true}
-	case '7':
-		return Trace{down: true, left: true}
-	case 'L':
-		return Trace{up: true, right: true}
-	case 'J':
-		return Trace{up: true, left: true}
-	case '#':
-		return Trace{}
-	default:
-		return Trace{}
-	}
-}
-
-func one_loop(grid [][]byte, x int, y int) bool {
+func one_loop(grid [][]Trace, x int, y int) bool {
 	path := 1
 
 	start_x, start_y := x, y
 
-	start := trace_connects(grid[y][x])
+	start := grid[y][x]
 	dir := Trace{}
 	if start.left {
 		dir.left = true
@@ -247,7 +259,7 @@ func one_loop(grid [][]byte, x int, y int) bool {
 	}
 
 	for !(x == start_x && y == start_y) {
-		trace := trace_connects(grid[y][x])
+		trace := grid[y][x]
 		if trace.left && !dir.right {
 			x--
 			dir = Trace{left: true}
@@ -269,8 +281,8 @@ func one_loop(grid [][]byte, x int, y int) bool {
 	return path == width*height-blocks
 }
 
-func valid(grid [][]byte, x int, y int) bool {
-	trace := trace_connects(grid[y][x])
+func valid(grid [][]Trace, x int, y int) bool {
+	trace := grid[y][x]
 	if x == 0 && trace.left {
 		return false
 	}
@@ -285,8 +297,8 @@ func valid(grid [][]byte, x int, y int) bool {
 		return false
 	}
 
-	if x > 0 && grid[y][x-1] != '.' {
-		left_trace := trace_connects(grid[y][x-1])
+	if x > 0 && grid[y][x-1].b != '.' {
+		left_trace := grid[y][x-1]
 		if trace.left && !left_trace.right {
 			return false
 		}
@@ -294,8 +306,8 @@ func valid(grid [][]byte, x int, y int) bool {
 			return false
 		}
 	}
-	if x < width-1 && grid[y][x+1] != '.' {
-		right_trace := trace_connects(grid[y][x+1])
+	if x < width-1 && grid[y][x+1].b != '.' {
+		right_trace := grid[y][x+1]
 		if trace.right && !right_trace.left {
 			return false
 		}
@@ -303,8 +315,8 @@ func valid(grid [][]byte, x int, y int) bool {
 			return false
 		}
 	}
-	if y > 0 && grid[y-1][x] != '.' {
-		up_trace := trace_connects(grid[y-1][x])
+	if y > 0 && grid[y-1][x].b != '.' {
+		up_trace := grid[y-1][x]
 		if trace.up && !up_trace.down {
 			return false
 		}
@@ -312,8 +324,8 @@ func valid(grid [][]byte, x int, y int) bool {
 			return false
 		}
 	}
-	if y < height-1 && grid[y+1][x] != '.' {
-		down_trace := trace_connects(grid[y+1][x])
+	if y < height-1 && grid[y+1][x].b != '.' {
+		down_trace := grid[y+1][x]
 		if trace.down && !down_trace.up {
 			return false
 		}
@@ -328,8 +340,9 @@ func valid(grid [][]byte, x int, y int) bool {
 func Run() {
 	loader.Day = 9
 	data := loader.GetStrings()
+	grid := parse_data(data)
 
-	grid := fix_board(data)
+	grid = fix_board(grid)
 	part1 := grid_time(grid)
 
 	grid = fill_board(grid)

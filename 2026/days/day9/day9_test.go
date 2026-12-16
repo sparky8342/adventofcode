@@ -12,8 +12,9 @@ func Test1(t *testing.T) {
 		"...#..",
 	}
 
-	grid := fix_board(data)
+	grid := parse_data(data)
 
+	grid = fix_board(grid)
 	got := grid_time(grid)
 	want := 290521
 
@@ -29,8 +30,9 @@ func Test2(t *testing.T) {
 		"L-J",
 	}
 
-	grid := fix_board(data)
+	grid := parse_data(data)
 
+	grid = fix_board(grid)
 	got := grid_time(grid)
 	want := 50104
 
@@ -53,8 +55,9 @@ func Test3(t *testing.T) {
 		"..........",
 	}
 
-	grid := fix_board(data)
+	grid := parse_data(data)
 
+	grid = fix_board(grid)
 	got := grid_time(grid)
 	want := 1853455
 
@@ -73,9 +76,9 @@ func Test4(t *testing.T) {
 		"L-J#LJ",
 	}
 
+	grid := parse_data(data)
 
-	grid := fill_board(fix_board(data))
-
+	grid = fill_board(fix_board(grid))
 	got := grid_time(grid)
 	want := 662985
 
@@ -98,8 +101,9 @@ func Test5(t *testing.T) {
 		"LJLJL----J",
 	}
 
-	grid := fill_board(fix_board(data))
+	grid := parse_data(data)
 
+	grid = fill_board(fix_board(grid))
 	got := grid_time(grid)
 	want := 2663193
 
