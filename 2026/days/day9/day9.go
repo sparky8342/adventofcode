@@ -105,93 +105,75 @@ func fix_board(grid [][]Trace) [][]Trace {
 					continue
 				}
 
-				available := [4]bool{}
-				available_count := 0
-
-				connected := [4]bool{}
-				connected_count := 0
+				available := Trace{}
+				connected := Trace{}
 
 				if y > 0 && grid[y-1][x].b != '#' {
-					if grid[y-1][x].b == '7' || grid[y-1][x].b == '|' || grid[y-1][x].b == 'F' {
-						connected[0] = true
-						connected_count++
-						available[0] = true
-						available_count++
+					if grid[y-1][x].down {
+						connected.up = true
+						available.up = true
 					} else if grid[y-1][x].b == '.' {
-						available[0] = true
-						available_count++
+						available.up = true
 					}
 				}
 
 				if x < width-1 && grid[y][x+1].b != '#' {
-					if grid[y][x+1].b == 'J' || grid[y][x+1].b == '-' || grid[y][x+1].b == '7' {
-						connected[1] = true
-						connected_count++
-						available[1] = true
-						available_count++
+					if grid[y][x+1].left {
+						connected.right = true
+						available.right = true
 					} else if grid[y][x+1].b == '.' {
-						available[1] = true
-						available_count++
+						available.right = true
 					}
 				}
 
 				if y < height-1 && grid[y+1][x].b != '#' {
-					if grid[y+1][x].b == 'J' || grid[y+1][x].b == '|' || grid[y+1][x].b == 'L' {
-						connected[2] = true
-						connected_count++
-						available[2] = true
-						available_count++
+					if grid[y+1][x].up {
+						connected.down = true
+						available.down = true
 					} else if grid[y+1][x].b == '.' {
-						available[2] = true
-						available_count++
+						available.down = true
 					}
 				}
 
 				if x > 0 && grid[y][x-1].b != '#' {
-					if grid[y][x-1].b == 'L' || grid[y][x-1].b == '-' || grid[y][x-1].b == 'F' {
-						connected[3] = true
-						connected_count++
-						available[3] = true
-						available_count++
+					if grid[y][x-1].right {
+						connected.left = true
+						available.left = true
 					} else if grid[y][x-1].b == '.' {
-						available[3] = true
-						available_count++
+						available.left = true
 					}
 
 				}
 
-				if connected_count == 2 {
-					if connected[0] && connected[1] {
-						grid[y][x] = get_trace('L')
-					} else if connected[0] && connected[2] {
-						grid[y][x] = get_trace('|')
-					} else if connected[0] && connected[3] {
-						grid[y][x] = get_trace('J')
-					} else if connected[1] && connected[2] {
-						grid[y][x] = get_trace('F')
-					} else if connected[1] && connected[3] {
-						grid[y][x] = get_trace('-')
-					} else if connected[2] && connected[3] {
-						grid[y][x] = get_trace('7')
-					}
-					done = false
-				} else if available_count == 2 {
-					if available[0] && available[1] {
-						grid[y][x] = get_trace('L')
-					} else if available[0] && available[2] {
-						grid[y][x] = get_trace('|')
-					} else if available[0] && available[3] {
-						grid[y][x] = get_trace('J')
-					} else if available[1] && available[2] {
-						grid[y][x] = get_trace('F')
-					} else if available[1] && available[3] {
-						grid[y][x] = get_trace('-')
-					} else if available[2] && available[3] {
-						grid[y][x] = get_trace('7')
-					}
-					done = false
+				if connected.up && connected.right {
+					grid[y][x] = get_trace('L')
+				} else if connected.up && connected.down {
+					grid[y][x] = get_trace('|')
+				} else if connected.up && connected.left {
+					grid[y][x] = get_trace('J')
+				} else if connected.right && connected.down {
+					grid[y][x] = get_trace('F')
+				} else if connected.left && connected.right {
+					grid[y][x] = get_trace('-')
+				} else if connected.left && connected.down {
+					grid[y][x] = get_trace('7')
+				} else if available.up && available.right && !available.left && !available.down {
+					grid[y][x] = get_trace('L')
+				} else if available.up && available.down && !available.left && !available.right {
+					grid[y][x] = get_trace('|')
+				} else if available.up && available.left && !available.down && !available.right {
+					grid[y][x] = get_trace('J')
+				} else if available.right && available.down && !available.left && !available.up {
+					grid[y][x] = get_trace('F')
+				} else if available.left && available.right && !available.down && !available.up {
+					grid[y][x] = get_trace('-')
+				} else if available.left && available.down && !available.right && !available.up {
+					grid[y][x] = get_trace('7')
 				}
 
+				if grid[y][x].b != '.' {
+					done = false
+				}
 			}
 		}
 	}
