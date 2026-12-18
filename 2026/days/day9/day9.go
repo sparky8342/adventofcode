@@ -6,11 +6,8 @@ import (
 )
 
 type Trace struct {
-	b     byte
-	up    bool
-	right bool
-	down  bool
-	left  bool
+	b           byte
+	connections int
 }
 
 type Pos struct {
@@ -19,6 +16,20 @@ type Pos struct {
 	trace_id int
 }
 
+const (
+	UP    = 1
+	RIGHT = 1 << 1
+	DOWN  = 1 << 2
+	LEFT  = 1 << 3
+
+	BAR   = UP | DOWN
+	DASH  = LEFT | RIGHT
+	F     = RIGHT | DOWN
+	SEVEN = LEFT | DOWN
+	L     = UP | RIGHT
+	J     = UP | LEFT
+)
+
 var height, width int
 var blocks int
 
@@ -26,23 +37,17 @@ func get_trace(b byte) Trace {
 	t := Trace{b: b}
 	switch t.b {
 	case '|':
-		t.up = true
-		t.down = true
+		t.connections = BAR
 	case '-':
-		t.left = true
-		t.right = true
+		t.connections = DASH
 	case 'F':
-		t.down = true
-		t.right = true
+		t.connections = F
 	case '7':
-		t.down = true
-		t.left = true
+		t.connections = SEVEN
 	case 'L':
-		t.up = true
-		t.right = true
+		t.connections = L
 	case 'J':
-		t.up = true
-		t.left = true
+		t.connections = J
 	}
 	return t
 }
@@ -105,73 +110,79 @@ func fix_board(grid [][]Trace) [][]Trace {
 					continue
 				}
 
-				available := Trace{}
-				connected := Trace{}
+				available := 0
+				connected := 0
 
 				if y > 0 && grid[y-1][x].b != '#' {
-					if grid[y-1][x].down {
-						connected.up = true
-						available.up = true
+					if grid[y-1][x].connections&DOWN != 0 {
+						connected |= UP
+						available |= UP
 					} else if grid[y-1][x].b == '.' {
-						available.up = true
+						available |= UP
 					}
 				}
 
 				if x < width-1 && grid[y][x+1].b != '#' {
-					if grid[y][x+1].left {
-						connected.right = true
-						available.right = true
+					if grid[y][x+1].connections&LEFT != 0 {
+						connected |= RIGHT
+						available |= RIGHT
 					} else if grid[y][x+1].b == '.' {
-						available.right = true
+						available |= RIGHT
 					}
 				}
 
 				if y < height-1 && grid[y+1][x].b != '#' {
-					if grid[y+1][x].up {
-						connected.down = true
-						available.down = true
+					if grid[y+1][x].connections&UP != 0 {
+						connected |= DOWN
+						available |= DOWN
 					} else if grid[y+1][x].b == '.' {
-						available.down = true
+						available |= DOWN
 					}
 				}
 
 				if x > 0 && grid[y][x-1].b != '#' {
-					if grid[y][x-1].right {
-						connected.left = true
-						available.left = true
+					if grid[y][x-1].connections&RIGHT != 0 {
+						connected |= LEFT
+						available |= LEFT
 					} else if grid[y][x-1].b == '.' {
-						available.left = true
+						available |= LEFT
 					}
 
 				}
 
-				if connected.up && connected.right {
-					grid[y][x] = get_trace('L')
-				} else if connected.up && connected.down {
-					grid[y][x] = get_trace('|')
-				} else if connected.up && connected.left {
-					grid[y][x] = get_trace('J')
-				} else if connected.right && connected.down {
-					grid[y][x] = get_trace('F')
-				} else if connected.left && connected.right {
-					grid[y][x] = get_trace('-')
-				} else if connected.left && connected.down {
-					grid[y][x] = get_trace('7')
-				} else if available.up && available.right && !available.left && !available.down {
-					grid[y][x] = get_trace('L')
-				} else if available.up && available.down && !available.left && !available.right {
-					grid[y][x] = get_trace('|')
-				} else if available.up && available.left && !available.down && !available.right {
-					grid[y][x] = get_trace('J')
-				} else if available.right && available.down && !available.left && !available.up {
-					grid[y][x] = get_trace('F')
-				} else if available.left && available.right && !available.down && !available.up {
-					grid[y][x] = get_trace('-')
-				} else if available.left && available.down && !available.right && !available.up {
-					grid[y][x] = get_trace('7')
+				trace := Trace{}
+				switch connected {
+				case L:
+					trace = get_trace('L')
+				case BAR:
+					trace = get_trace('|')
+				case J:
+					trace = get_trace('J')
+				case F:
+					trace = get_trace('F')
+				case DASH:
+					trace = get_trace('-')
+				case SEVEN:
+					trace = get_trace('7')
+				default:
+					switch available {
+					case L:
+						trace = get_trace('L')
+					case BAR:
+						trace = get_trace('|')
+					case J:
+						trace = get_trace('J')
+					case F:
+						trace = get_trace('F')
+					case DASH:
+						trace = get_trace('-')
+					case SEVEN:
+						trace = get_trace('7')
+					}
 				}
 
-				if grid[y][x].b != '.' {
+				if trace.connections != 0 {
+					grid[y][x] = trace
 					done = false
 				}
 			}
@@ -225,35 +236,35 @@ func one_loop(grid [][]Trace, x int, y int) bool {
 	start_x, start_y := x, y
 
 	start := grid[y][x]
-	dir := Trace{}
-	if start.left {
-		dir.left = true
+	dir := 0
+	if start.connections&LEFT != 0 {
+		dir = LEFT
 		x--
-	} else if start.right {
-		dir.right = true
+	} else if start.connections&RIGHT != 0 {
+		dir = RIGHT
 		x++
-	} else if start.up {
-		dir.up = true
+	} else if start.connections&UP != 0 {
+		dir = UP
 		y--
-	} else if start.down {
-		dir.down = true
+	} else if start.connections&DOWN != 0 {
+		dir = DOWN
 		y++
 	}
 
 	for !(x == start_x && y == start_y) {
 		trace := grid[y][x]
-		if trace.left && !dir.right {
+		if trace.connections&LEFT != 0 && dir != RIGHT {
 			x--
-			dir = Trace{left: true}
-		} else if trace.right && !dir.left {
+			dir = LEFT
+		} else if trace.connections&RIGHT != 0 && dir != LEFT {
 			x++
-			dir = Trace{right: true}
-		} else if trace.up && !dir.down {
+			dir = RIGHT
+		} else if trace.connections&UP != 0 && dir != DOWN {
 			y--
-			dir = Trace{up: true}
-		} else if trace.down && !dir.up {
+			dir = UP
+		} else if trace.connections&DOWN != 0 && dir != UP {
 			y++
-			dir = Trace{down: true}
+			dir = DOWN
 		} else {
 			return true // incomplete loop
 		}
@@ -265,53 +276,53 @@ func one_loop(grid [][]Trace, x int, y int) bool {
 
 func valid(grid [][]Trace, x int, y int) bool {
 	trace := grid[y][x]
-	if x == 0 && trace.left {
+	if x == 0 && (trace.connections&LEFT) != 0 {
 		return false
 	}
-	if x == width-1 && trace.right {
+	if x == width-1 && (trace.connections&RIGHT) != 0 {
 		return false
 	}
 
-	if y == 0 && trace.up {
+	if y == 0 && (trace.connections&UP) != 0 {
 		return false
 	}
-	if y == height-1 && trace.down {
+	if y == height-1 && (trace.connections&DOWN) != 0 {
 		return false
 	}
 
 	if x > 0 && grid[y][x-1].b != '.' {
 		left_trace := grid[y][x-1]
-		if trace.left && !left_trace.right {
+		if trace.connections&LEFT != 0 && left_trace.connections&RIGHT == 0 {
 			return false
 		}
-		if !trace.left && left_trace.right {
+		if trace.connections&LEFT == 0 && left_trace.connections&RIGHT != 0 {
 			return false
 		}
 	}
 	if x < width-1 && grid[y][x+1].b != '.' {
 		right_trace := grid[y][x+1]
-		if trace.right && !right_trace.left {
+		if trace.connections&RIGHT != 0 && right_trace.connections&LEFT == 0 {
 			return false
 		}
-		if !trace.right && right_trace.left {
+		if trace.connections&RIGHT == 0 && right_trace.connections&LEFT != 0 {
 			return false
 		}
 	}
 	if y > 0 && grid[y-1][x].b != '.' {
 		up_trace := grid[y-1][x]
-		if trace.up && !up_trace.down {
+		if trace.connections&UP != 0 && up_trace.connections&DOWN == 0 {
 			return false
 		}
-		if !trace.up && up_trace.down {
+		if trace.connections&UP == 0 && up_trace.connections&DOWN != 0 {
 			return false
 		}
 	}
 	if y < height-1 && grid[y+1][x].b != '.' {
 		down_trace := grid[y+1][x]
-		if trace.down && !down_trace.up {
+		if trace.connections&DOWN != 0 && down_trace.connections&UP == 0 {
 			return false
 		}
-		if !trace.down && down_trace.up {
+		if trace.connections&DOWN == 0 && down_trace.connections&UP != 0 {
 			return false
 		}
 	}
