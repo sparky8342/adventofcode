@@ -155,27 +155,29 @@ func distances_grid(grid []string, targets []Pos) [][]int {
 		distances[y] = make([]int, width)
 	}
 
+	queue := []Entry{}
+	visited := map[Pos]struct{}{}
+
 	for _, target := range targets {
-		start := target
-		queue := []Entry{Entry{pos: start}}
-		visited := map[Pos]struct{}{start: struct{}{}}
+		queue = append(queue, Entry{pos: target})
+		visited[target] = struct{}{}
+	}
 
-		for len(queue) > 0 {
-			entry := queue[0]
-			queue = queue[1:]
+	for len(queue) > 0 {
+		entry := queue[0]
+		queue = queue[1:]
 
-			pos := entry.pos
-			distances[pos.y][pos.x] = entry.steps
+		pos := entry.pos
+		distances[pos.y][pos.x] = entry.steps
 
-			for _, dir := range dirs {
-				next_pos := Pos{x: pos.x + dir.dx, y: pos.y + dir.dy}
-				if grid[next_pos.y][next_pos.x] == '#' {
-					continue
-				}
-				if _, ok := visited[next_pos]; !ok {
-					queue = append(queue, Entry{pos: next_pos, steps: entry.steps + 1})
-					visited[next_pos] = struct{}{}
-				}
+		for _, dir := range dirs {
+			next_pos := Pos{x: pos.x + dir.dx, y: pos.y + dir.dy}
+			if grid[next_pos.y][next_pos.x] == '#' {
+				continue
+			}
+			if _, ok := visited[next_pos]; !ok {
+				queue = append(queue, Entry{pos: next_pos, steps: entry.steps + 1})
+				visited[next_pos] = struct{}{}
 			}
 		}
 	}
