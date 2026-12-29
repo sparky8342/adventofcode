@@ -9,6 +9,8 @@ import (
 	"strings"
 )
 
+var height, width int
+
 type PriorityQueue []*EntryM
 
 func (pq PriorityQueue) Len() int { return len(pq) }
@@ -147,28 +149,12 @@ func get_priority(positions []Pos, distances [][]int) int {
 	return max_dist
 }
 
-func fewest_simultaneous_moves(grid []string) int {
-	height := len(grid)
-	width := len(grid[0])
-
+func distances_grid(grid []string, targets []Pos) [][]int {
 	distances := make([][]int, height)
 	for y := range distances {
 		distances[y] = make([]int, width)
 	}
 
-	robots := []Pos{}
-	targets := []Pos{}
-	for y := 0; y < height; y++ {
-		for x := 0; x < width; x++ {
-			if grid[y][x] == '@' {
-				robots = append(robots, Pos{x: x, y: y})
-			} else if grid[y][x] == 'S' {
-				targets = append(targets, Pos{x: x, y: y})
-			}
-		}
-	}
-
-	max_distance := 0
 	for _, target := range targets {
 		start := target
 		queue := []Entry{Entry{pos: start}}
@@ -180,9 +166,6 @@ func fewest_simultaneous_moves(grid []string) int {
 
 			pos := entry.pos
 			distances[pos.y][pos.x] = entry.steps
-			if entry.steps > max_distance {
-				max_distance = entry.steps
-			}
 
 			for _, dir := range dirs {
 				next_pos := Pos{x: pos.x + dir.dx, y: pos.y + dir.dy}
@@ -196,6 +179,27 @@ func fewest_simultaneous_moves(grid []string) int {
 			}
 		}
 	}
+
+	return distances
+}
+
+func fewest_simultaneous_moves(grid []string) int {
+	height = len(grid)
+	width = len(grid[0])
+
+	robots := []Pos{}
+	targets := []Pos{}
+	for y := 0; y < height; y++ {
+		for x := 0; x < width; x++ {
+			if grid[y][x] == '@' {
+				robots = append(robots, Pos{x: x, y: y})
+			} else if grid[y][x] == 'S' {
+				targets = append(targets, Pos{x: x, y: y})
+			}
+		}
+	}
+
+	distances := distances_grid(grid, targets)
 
 	queue := make(PriorityQueue, 1)
 	queue[0] = &EntryM{positions: robots}
